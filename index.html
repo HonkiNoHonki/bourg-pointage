@@ -1,0 +1,1137 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>Bourg Pointage — Projet Métamorph</title>
+<meta name="description" content="Le village de Bourg Pointage : pointe ta journée réelle, fais grandir le village, gagne des Potins, offre-toi des apartés.">
+<link rel="icon" type="image/png" href="assets/icons/hourglass.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=DotGothic16&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="styles.css">
+<link rel="stylesheet" href="dojo.css">
+  <link rel="manifest" href="manifest.json">
+  <link rel="apple-touch-icon" href="assets/apple-touch-icon.png">
+  <link rel="icon" type="image/png" href="assets/icon-192.png">
+  <meta name="theme-color" content="#2e3a52">
+</head>
+<body>
+
+<!-- ══════════ ÉCRAN DE CHARGEMENT (masqué dès que l'appli est prête) ══════════ -->
+<div id="splash" class="splash" aria-hidden="true">
+  <img src="assets/loading/okuba-normal.png" alt="">
+  <p class="splash-title">Bourg Pointage</p>
+  <p class="splash-sub">Okuba ouvre la pointeuse…</p>
+</div>
+
+<!-- ══════════ SPRITE : ICÔNES DE TYPES OFFICIELLES (pastille ronde + pictogramme blanc, d'après la planche des jeux Pokémon) ══════════ -->
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <defs>
+    <symbol id="type-normal" viewBox="0 0 100 100">
+      <circle cx="50" cy="50" r="48" fill="#919AA2"/>
+      <circle cx="50" cy="50" r="16" fill="none" stroke="#fff" stroke-width="12"/>
+    </symbol>
+    <symbol id="type-combat" viewBox="0 0 100 100">
+      <circle cx="50" cy="50" r="48" fill="#DD3A5F"/>
+      <path fill="#fff" d="M36 60c-6 0-10-4-10-10 0-5 4-9 10-9v19z"/>
+      <path fill="#fff" d="M36 75V45a6 6 0 0 1 6-6v-4a5.5 5.5 0 0 1 11 0v-2a5.5 5.5 0 0 1 11 0v2a5.5 5.5 0 0 1 11 0v13a6 6 0 0 1 4 6v8a13 13 0 0 1-13 13H45a9 9 0 0 1-9-9z"/>
+      <path d="M47.5 37v6M58.5 35v6" stroke="#DD3A5F" stroke-width="3" stroke-linecap="round"/>
+    </symbol>
+    <symbol id="type-plante" viewBox="0 0 100 100">
+      <circle cx="50" cy="50" r="48" fill="#4CAE50"/>
+      <path fill="#fff" d="M29 71C29 42 45 27 73 27 73 55 59 73 31 73c-1 0-2-1-2-2z"/>
+      <path d="M35 67C45 55 57 43 67 33" stroke="#4CAE50" stroke-width="3.5" fill="none" stroke-linecap="round"/>
+      <path d="M45 57l-2-9M54 48l-1-9M61 41l3-8" stroke="#4CAE50" stroke-width="3" fill="none" stroke-linecap="round"/>
+    </symbol>
+    <symbol id="type-eau" viewBox="0 0 100 100">
+      <circle cx="50" cy="50" r="48" fill="#3585E0"/>
+      <path fill="#fff" d="M50 22c0 0-19 23-19 37a19 19 0 0 0 38 0C69 45 50 22 50 22z"/>
+      <circle cx="42" cy="64" r="6.5" fill="#3585E0"/>
+      <circle cx="45.5" cy="60.5" r="5.5" fill="#fff"/>
+    </symbol>
+    <symbol id="type-electrik" viewBox="0 0 100 100">
+      <circle cx="50" cy="50" r="48" fill="#F2C230"/>
+      <path fill="#fff" d="M58 18 28 54h17l-7 28 36-42H56z"/>
+    </symbol>
+    <symbol id="type-spectre" viewBox="0 0 100 100">
+      <circle cx="50" cy="50" r="48" fill="#3F51A0"/>
+      <path fill="#fff" d="M29 68V46a21 21 0 0 1 42 0v22l-7-6-7 6-7-6-7 6-7-6z"/>
+      <ellipse cx="42" cy="47" rx="3.2" ry="4.6" fill="#3F51A0"/>
+      <ellipse cx="58" cy="47" rx="3.2" ry="4.6" fill="#3F51A0"/>
+    </symbol>
+    <symbol id="type-psy" viewBox="0 0 100 100">
+      <circle cx="50" cy="50" r="48" fill="#F0567A"/>
+      <path d="M50 50a4.5 4.5 0 0 1 9 0 9 9 0 0 1-18 0 13.5 13.5 0 0 1 27 0 18 18 0 0 1-33 9" stroke="#fff" stroke-width="7" fill="none" stroke-linecap="round"/>
+    </symbol>
+    <symbol id="type-sol" viewBox="0 0 100 100">
+      <circle cx="50" cy="50" r="48" fill="#DC7F36"/>
+      <path fill="#fff" d="M26 68 41 35h13L39 68z"/>
+      <path fill="#fff" d="M46 68 56 45h21L68 68z"/>
+    </symbol>
+    <symbol id="type-feu" viewBox="0 0 100 100">
+      <circle cx="50" cy="50" r="48" fill="#F6871F"/>
+      <path fill="#fff" d="M50 19c5 11 15 18 15 31a15 15 0 0 1-30 0c0-9 6-15 9-22 1 5 3 8 6 10-2-7-2-13 0-19z"/>
+      <circle cx="50" cy="57" r="5.5" fill="#F6871F"/>
+    </symbol>
+  </defs>
+</svg>
+
+<!-- ══════════ BANDEAU ÉTAT (toujours visible) ══════════ -->
+<header id="bandeau">
+  <div class="bandeau-left">
+    <!-- Titre de l'en-tête (règle du joueur, 2026-12-03) : le logo
+         titre de la page d'accueil (assets/title-logo.png), repris
+         tel quel — même traitement que sur l'accueil. -->
+    <span class="bandeau-village"><img class="bandeau-logo" src="assets/title-logo.png" alt="Bourg Pointage"></span>
+    <span class="ds-leds" aria-hidden="true"><i class="led r"></i><i class="led g"></i><i class="led b"></i></span>
+    <!-- Portefeuille (règle du joueur, 2026-12-03) : colonne de
+         droite — Potins en haut, Baies DIRECTEMENT en dessous. -->
+    <div class="bandeau-wallet">
+      <button type="button" class="bandeau-potins" id="bandeau-potins" title="Tes Potins — toucher pour ouvrir la boutique des apartés du Bazar" aria-label="Tes Potins — ouvrir la boutique des apartés"><img class="pix-icon" src="assets/icons/potins.png" alt="" aria-hidden="true"> 0 Potins</button>
+      <button type="button" class="bandeau-potins bandeau-baies" id="bandeau-baies" title="Tes Baies — la monnaie des boosters de cartes ; toucher pour ouvrir la boutique des boosters du Bazar" aria-label="Tes Baies — ouvrir la boutique des boosters"><img class="pix-icon" src="assets/baies-icon.png" alt="" aria-hidden="true"> 0 Baies</button>
+    </div>
+  </div>
+  <div class="bandeau-gauges" id="bandeau-gauges"></div>
+</header>
+
+<main id="app">
+
+  <!-- ══════════ ÉCRAN D'OUVERTURE : DEUX CHOIX ══════════ -->
+  <section id="screen-home" class="screen">
+    <div class="home-hero">
+      <h1 class="home-logo-wrap"><img class="home-logo" src="assets/title-logo.png" alt="Bourg Pointage"></h1>
+      <figure class="home-banner" id="home-banner" title="Entrer au village">
+        <img src="assets/banniere-village.png" alt="Le village de Bourg Pointage, illustration aquarelle : la fontaine et les fleurs de la place, la Maison Commune, le moulin au loin">
+        <span class="banner-hint">Entrer au village ›</span>
+      </figure>
+      <img class="home-deco" src="assets/okuba/okuba-24.png" alt="" aria-hidden="true">
+      <p class="home-sub" id="home-okuba-line">Okuba tient la pointeuse. Le village t'attend.</p>
+    </div>
+
+    <!-- ═══ ORDRE DE L'ACCUEIL — RÈGLE PERMANENTE DU JOUEUR
+         (2026-12-03, capture à l'appui) : les DEUX CADRES FIXES —
+         bannière Village (« Entrer au village », dans .home-hero
+         ci-dessus) puis bannière Pointeuse (« À la pointeuse ! »,
+         ci-dessous) — occupent TOUJOURS les deux premières
+         positions, dans cet ordre, sans exception. TOUT élément
+         dynamique (cartes de célébration, aparté prêt, Fête prête,
+         retour à lire, colis en réserve, événement, pause,
+         absence, résultats…) se range EN DESSOUS des deux cadres.
+         Tout futur élément dynamique de l'accueil se place donc
+         après ce bloc, jamais entre les deux bannières.
+         EXCEPTION (décision du joueur, 2026-12-05) : tant qu'un
+         événement est ACTIF, sa carte (#home-event-banner) est
+         remontée par le rendu (placeEventBanner dans app.js) JUSTE
+         SOUS les deux cadres, au-dessus de tout le reste du contenu
+         dynamique ; sans événement actif, elle reprend sa place
+         historique ci-dessous et l'ordre habituel est inchangé. ═══ -->
+    <div class="home-choices">
+      <button class="banner-choice" id="btn-go-saisies" aria-label="À la pointeuse ! — ouvrir l'écran des saisies">
+        <img class="bc-banner-img" src="assets/banniere-pointeuse.png" alt="La Pointeuse en gros plan, illustration aquarelle : la machine en laiton, son cadran à chiffres romains, ses engrenages et sa manivelle">
+        <span class="bc-banner-caption">
+          <strong>À la pointeuse !</strong>
+        </span>
+      </button>
+    </div>
+
+    <!-- Cartes « Mission terminée » (demande du joueur, 2026-12-01) :
+         petit événement ponctuel — une carte par mission fraîchement
+         terminée (récompense en attente), affichée une seule fois
+         (voir renderCelebrationCards). Depuis la règle d'ordre du
+         2026-12-03, elles se rangent SOUS les deux cadres fixes,
+         comme tous les éléments dynamiques de l'accueil. -->
+    <div id="home-celebration-cards" class="home-celebration-cards hidden" aria-label="Mission terminée"></div>
+
+    <div id="home-opening-cta" class="opening-cta hidden">
+      <button class="big-choice opening" id="btn-opening">
+        <img class="home-card-bg" src="assets/banniere-pointeuse.png" alt="" aria-hidden="true"><span class="home-card-veil opening-veil" aria-hidden="true"></span>
+        <span class="bc-emoji"><img class="pix-icon-xl" src="assets/icons/curtains.png" alt="" aria-hidden="true"></span>
+        <span class="bc-text"><strong>Scène d'ouverture</strong><small>Okuba t'accueille au village (première fois)</small></span>
+        <img class="okuba-deco-btn" src="assets/okuba/okuba-05.png" alt="" aria-hidden="true">
+      </button>
+    </div>
+
+    <div id="home-aparte-card" class="home-aparte-card hidden" aria-label="Aparté prêt à regarder"></div>
+
+    <!-- Encart « Fête du village prête » (2026-12-03) : visible quand
+         une Fête livrée par le MJ attend son visionnage ; le bouton
+         « Démarrer la fête » lance la scène (lecteur VN) au moment
+         choisi par le joueur. Ni thème ni invité ne sont affichés
+         ici : la surprise dure jusqu'au visionnage. Placé dans la
+         zone des éléments dynamiques existants, sans réordonner
+         les bannières. -->
+    <div id="home-fete-card" class="home-aparte-card home-fete-card hidden" aria-label="Fête du village prête"></div>
+    <!-- Petit mot « Fête en préparation » (2026-12-04) : visible tant
+         qu'une Fête commandée est en préparation chez le MJ. -->
+    <div id="home-fete-prep" class="home-fete-prep hidden" aria-label="Fête en préparation"></div>
+
+    <!-- Encart « Visite surprise » (2026-12-03) : visible quand une visite de PNJ livrée par le MJ attend son visionnage ; AUCUN nom de PNJ ici — la surprise dure jusqu'à la rencontre. -->
+    <div id="home-visite-card" class="home-aparte-card home-visite-card hidden" aria-label="Visite surprise"></div>
+
+    <!-- Encart « Un retour à lire » (colis lettre / potin, 2026-12-01) :
+         une scène de retour ou un potin déposé par le MJ dans
+         player_state.data.returnScenes et pas encore lu. -->
+    <div id="home-return-card" class="home-aparte-card home-return-card hidden" aria-label="Retour de mission à lire"></div>
+
+    <!-- Encart « Colis en réserve » (quiz d'Okuba, 2026-12-01) : les
+         colis gagnés sans équipe en mission attendent ici ; chacun
+         peut être envoyé à une mission en cours éligible. -->
+    <div id="home-reserve-card" class="home-aparte-card home-reserve-card hidden" aria-label="Colis en réserve"></div>
+
+    <div id="home-event-banner" class="home-event-banner hidden" aria-label="Événement en cours"></div>
+    <!-- Trace de vie (immersion, 2026-12-04) : petit mot épinglé en
+         écho à la vie du village, rendu par renderLifeTrace. Placé
+         dans la zone dynamique, SOUS les deux cadres fixes. -->
+    <div id="home-life-trace" class="home-life-trace hidden" aria-label="La vie du village"></div>
+
+    <!-- Bandeau MODE PAUSE (2026-12-02) : visible seulement quand le
+         village est en pause (P.pauseMode.active, basculé depuis
+         l'écran des saisies) — rendu par renderPauseUI. -->
+    <div id="home-pause-banner" class="home-pause-banner hidden" aria-label="Village en pause"></div>
+
+    <!-- Action en attente : bien visible en haut (ce n'est pas un bilan) -->
+    <div id="home-absence-card" class="home-absence-card hidden" aria-label="Missions terminées pendant ton absence"></div>
+
+    <!-- Troisième encart de l'accueil (demande du joueur, 2026-12-01) :
+         les missions en cours — compteur + sprites sautillants des
+         absents ; au clic, une modale regroupée par mission s'ouvre
+         par-dessus l'accueil (voir renderHomeMissionsCard dans app.js). -->
+    <button id="home-missions-card" class="home-missions-card" aria-label="Missions en cours — voir le détail"></button>
+
+    <!-- La carte « L'état du village, en un coup d'œil » a été
+         retirée le 2026-12-02 au soir à la demande du joueur
+         (jamais lue) : voir renderHome dans app.js. -->
+
+    <!-- La carte « Résultats d'hier » de l'accueil (le résumé de la
+         veille) a été SUPPRIMÉE le 2026-12-06 à la demande du
+         joueur (épuration de l'accueil) : plus aucun affichage du
+         jugement de la veille sur l'accueil. Les données
+         P.dayResults subsistent pour « Ma progression ». -->
+
+    <!-- Encart « Ma progression » (demande du joueur, 2026-12-01) :
+         tout en bas de l'accueil. Sobre et
+         distinct des cartes de jeu (papier crème, pas de bannière) :
+         il mène à l'écran personnel des traqueurs RÉELS — japonais,
+         sport, alimentation, pesée — alimenté par
+         player_state.data.history / weightLog (écrits par le MJ,
+         lus par l'appli : voir renderProgression dans app.js). -->
+    <button id="home-progress-card" class="home-progress-card" aria-label="Ma progression — tes vrais chiffres">
+      <img class="home-card-bg" src="assets/vignettes/vignette-progression.png" alt="" aria-hidden="true"><span class="home-card-veil progress-veil" aria-hidden="true"></span>
+      <span class="aa-emoji"><img class="pix-icon-xl" src="assets/icons/chart.png" alt="" aria-hidden="true"></span>
+      <span class="aa-text"><strong>Ma progression</strong><small>Tes vrais chiffres : japonais, sport, alimentation</small></span>
+      <span class="hmc-chevron" aria-hidden="true">›</span>
+    </button>
+  </section>
+
+  <!-- ══════════ ÉCRAN SAISIES ══════════ -->
+  <section id="screen-saisies" class="screen hidden">
+    <button class="back-btn" data-back="home">← Accueil</button>
+    <img class="okuba-deco" src="assets/okuba/okuba-02.png" alt="" aria-hidden="true">
+    <img class="saisies-banner" src="assets/banniere-pointeuse.png" alt="" aria-hidden="true">
+    <h2>Mes saisies du jour</h2>
+    <p class="saisies-day" id="saisies-day-line"></p>
+    <p class="screen-sub">Chaque saisie est tamponnée par Okuba : elle nourrit une jauge et rapporte des Potins. Aucun texte à écrire.</p>
+    <!-- Puce Okuba (POINTEUSE DIRECTE, 2026-12-02) : l'accès à Okuba
+         « depuis la Pointeuse » vit ici, en en-tête des saisies —
+         même comportement que le toucher d'Okuba au village : le
+         quiz s'il est prêt (badge « ! »), sinon sa phrase du jour
+         dans la bulle ci-dessous. -->
+    <div class="saisies-okuba-row">
+      <button type="button" class="lieu-pres-chip saisies-okuba-chip" id="saisies-okuba-chip" aria-label="Parler à Okuba, le gardien de la Pointeuse">
+        <img src="assets/okuba-walker.png" alt=""> Okuba <small>le gardien</small>
+        <span class="okuba-chip-badge hidden" id="saisies-okuba-badge" aria-hidden="true">!</span>
+      </button>
+      <div id="saisies-okuba-bubble" class="okuba-bubble saisies-bubble hidden" role="status"><span class="okuba-bubble-name">Okuba</span><p id="saisies-okuba-text"></p></div>
+    </div>
+
+    <!-- PLANTE : photo/ticket en accès direct + pointage manuel par créneau
+         (refonte S6 du joueur, 2026-12-05 : le curseur de portion et la
+         rangée satiété ont disparu ; chaque créneau ouvre une fenêtre de
+         repas types / assiette en tuiles / « Rien mangé ») -->
+    <div class="card saisie-card" id="card-plante" data-axis="plante">
+      <img class="okuba-deco-card" src="assets/okuba/okuba-09.png" alt="" aria-hidden="true">
+      <h3><img class="pix-icon" src="assets/icons/plate.png" alt="" aria-hidden="true"> Repas <span class="axe-tag plante"><svg class="type-icon" aria-hidden="true"><use href="#type-plante"/></svg>Plante</span></h3>
+      <div class="btn-row meal-photorow">
+        <label class="action-btn photo" for="meal-photo"><img class="pix-icon" src="assets/icons/camera.png" alt="" aria-hidden="true"> Photo du repas</label>
+        <input type="file" id="meal-photo" accept="image/*" capture="environment" class="hidden-file">
+        <label class="action-btn ticket" for="meal-ticket-photo">🧾 Ticket de caisse</label>
+        <input type="file" id="meal-ticket-photo" accept="image/*" class="hidden-file">
+      </div>
+      <span class="meal-manual-label">Pointage manuel</span>
+      <div class="meal-slots" id="meal-slots">
+        <button class="meal-slot" data-meal-slot="matin"><img src="assets/icons/sun-stone.png" alt="" aria-hidden="true">Matin<span class="meal-slot-sub hidden">✓ pointé</span></button>
+        <button class="meal-slot" data-meal-slot="midi"><img src="assets/icons/plate.png" alt="" aria-hidden="true">Midi<span class="meal-slot-sub hidden">✓ pointé</span></button>
+        <button class="meal-slot" data-meal-slot="soir"><img src="assets/icons/moon-stone.png" alt="" aria-hidden="true">Soir<span class="meal-slot-sub hidden">✓ pointé</span></button>
+      </div>
+      <div class="meal-quickrow">
+        <button class="meal-quick" id="btn-meal-snack">＋ Un snack</button>
+        <button class="meal-quick" id="btn-meal-protein">🥤 Boisson protéinée</button>
+      </div>
+      <p class="card-note" id="meal-note">Une photo vaut réponse complète. À la main : touche le repas à pointer — chaque repas vaut 1/3 de la journée. Les repas du jour s'accumulent au journal ci-dessous : le score Plante est calculé sur l'ensemble de la journée, jugé le soir — résultat demain matin.</p>
+      <div id="ticket-zone"></div>
+    </div>
+
+    <!-- JOURNAL DES REPAS DU JOUR + SCORE PROVISOIRE -->
+    <div class="card meal-journal-card" id="card-meal-journal">
+      <h3><img class="pix-icon" src="assets/icons/plate.png" alt="" aria-hidden="true"> Journal des repas du jour</h3>
+      <div id="meal-journal-summary"></div>
+      <div id="meal-journal-body">
+        <ul id="meal-journal" class="day-log meal-journal"></ul>
+        <p class="card-note">Modifiable tant que la journée n'est pas close (elle se termine à 4 h du matin).</p>
+        <p class="card-note meal-journal-help">Une erreur dans un repas ? Demande la correction au MJ, en bas de la Pointeuse.</p>
+      </div>
+    </div>
+
+    <div class="card provisional-card" id="provisional-card">
+      <h3><img class="pix-icon" src="assets/icons/chart.png" alt="" aria-hidden="true"> Score provisoire</h3>
+      <div id="provisional-body"></div>
+    </div>
+
+    <!-- EAU : boutons boissons -->
+    <div class="card saisie-card" id="card-eau" data-axis="eau">
+      <h3><img class="pix-icon" src="assets/icons/soda-pop.png" alt="" aria-hidden="true"> Boisson <span class="axe-tag eau"><svg class="type-icon" aria-hidden="true"><use href="#type-eau"/></svg>Eau</span></h3>
+      <div class="stamp-plaque hidden" id="stamp-plaque-eau"></div>
+      <div class="drink-grid" id="drink-grid">
+        <button class="drink-btn" data-drink="Boisson non sucrée" data-sweet="0">💧 Non sucrée</button>
+        <button class="drink-btn sweet" data-drink="Écart — boisson sucrée" data-sweet="1">🥤 Sucrée<span class="drink-ecart">écart</span></button>
+      </div>
+      <p class="drink-explain">Eau, thé, café sans sucre, soda zéro… comptent comme « non sucrée ».</p>
+      <p class="card-note">Une seule boisson pointée par jour, au choix. Non sucrée = +1 point Eau ; écart sucré = 0 point, mais le pointage et son Potin comptent pareil.</p>
+      <p class="card-note"><img class="pix-icon" src="assets/icons/camera.png" alt="" aria-hidden="true"> Une boisson sucrée vue sur une photo de repas fait échouer le défi du jour — sauf une boisson protéinée : là, ce sont les protéines qui comptent.</p>
+    </div>
+
+    <!-- COMBAT : échelle d'effort + ressenti + salle -->
+    <div class="card saisie-card" id="card-combat" data-axis="combat">
+      <img class="okuba-deco-card" src="assets/okuba/okuba-11.png" alt="" aria-hidden="true">
+      <h3><img class="pix-icon" src="assets/icons/protein.png" alt="" aria-hidden="true"> Effort <span class="axe-tag combat"><svg class="type-icon" aria-hidden="true"><use href="#type-combat"/></svg>Combat</span></h3>
+      <div class="stamp-plaque hidden" id="stamp-plaque-combat"></div>
+      <div class="btn-row effort-row" id="effort-row">
+        <button class="effort-btn" data-effort="1">Léger</button>
+        <button class="effort-btn" data-effort="2">Moyen</button>
+        <button class="effort-btn" data-effort="3">Gros effort</button>
+      </div>
+      <div class="chip-row" id="feeling-row">
+        <span class="chip-row-label">Ressenti :</span>
+        <button class="chip" data-feeling="Facile">Facile</button>
+        <button class="chip" data-feeling="Bien">Bien</button>
+        <button class="chip" data-feeling="Dur">Dur</button>
+        <button class="chip" data-feeling="Épuisant">Épuisant</button>
+      </div>
+      <button class="action-btn" id="btn-effort" disabled>Tamponner cet effort</button>
+      <button class="action-btn none-btn" id="btn-effort-none">Aucun effort aujourd'hui</button>
+      <button class="action-btn gym" id="btn-gym"><img class="pix-icon" src="assets/icons/dumbbell.png" alt="" aria-hidden="true"> Séance à la salle terminée <span class="gym-bonus">prime du jour</span></button>
+      <p class="card-note hidden" id="gym-countdown-note"></p>
+      <p class="card-note">La salle est la source de Potins la plus rentable du village. La présence suffit — aucune performance demandée.</p>
+    </div>
+
+    <!-- PSY : j'ai étudié + confiance -->
+    <div class="card saisie-card" id="card-psy" data-axis="psy">
+      <h3><img class="pix-icon" src="assets/icons/book.png" alt="" aria-hidden="true"> Japonais <span class="axe-tag psy"><svg class="type-icon" aria-hidden="true"><use href="#type-psy"/></svg>Psy · JLPT</span></h3>
+      <div class="stamp-plaque hidden" id="stamp-plaque-psy"></div>
+      <button class="action-btn study" id="btn-study"><img class="pix-icon" src="assets/icons/book.png" alt="" aria-hidden="true"> J'ai étudié</button>
+      <div class="chip-row" id="confidence-row">
+        <span class="chip-row-label">C'était :</span>
+        <button class="chip" data-confidence="Facile">Facile</button>
+        <button class="chip" data-confidence="Ça allait">Ça allait</button>
+        <button class="chip" data-confidence="Dur">Dur</button>
+      </div>
+      <button class="action-btn none-btn" id="btn-study-none"><img class="pix-icon" src="assets/icons/moon-stone.png" alt="" aria-hidden="true"> Aucun aujourd'hui</button>
+      <p class="card-note">Le mini-cours du matin et l'examen du lundi sont comptés automatiquement par le MJ.</p>
+    </div>
+
+    <!-- ÉLECTRIK : Marche du jour (PRÉ-CÂBLAGE AXES FUTURS, 2026-12-02) —
+         carte présente dans le DOM mais INVISIBLE et inerte tant que
+         la jauge Électrik n'existe pas dans les données MJ
+         (axisUnlocked) : renderFutureCards la montre seulement alors.
+         Même carte à la Pointeuse et au Moulin (déplacée par
+         movePanelInto, composant unique). -->
+    <div class="card saisie-card hidden" id="card-electrik" data-axis="electrik">
+      <h3>🚶 Marche du jour <span class="axe-tag electrik"><svg class="type-icon" aria-hidden="true"><use href="#type-electrik"/></svg>Électrik</span></h3>
+      <div class="stamp-plaque hidden" id="stamp-plaque-electrik"></div>
+      <div class="futur-grid" id="pas-grid">
+        <button class="futur-btn" data-pas="moins3000" data-points="1">Petite journée<small>moins de 3 000 pas · 1 pt</small></button>
+        <button class="futur-btn" data-pas="3000-6000" data-points="2">Journée normale<small>3 000 à 6 000 pas · 2 pts</small></button>
+        <button class="futur-btn" data-pas="6000-10000" data-points="3">Bonne marche<small>6 000 à 10 000 pas · 3 pts</small></button>
+        <button class="futur-btn" data-pas="plus10000" data-points="5">Grosse journée<small>plus de 10 000 pas · 5 pts</small></button>
+      </div>
+      <div class="btn-row">
+        <label class="action-btn photo" for="steps-photo"><img class="pix-icon" src="assets/icons/camera.png" alt="" aria-hidden="true"> Capture du compteur de pas</label>
+        <input type="file" id="steps-photo" accept="image/*" class="hidden-file">
+      </div>
+      <p class="card-note">Un toucher par jour, selon ton compteur de pas. Une capture de l'appli qui compte tes pas vaut réponse complète : Okuba la lit et pointe pour toi.</p>
+    </div>
+
+    <!-- SPECTRE : Nuit dernière (pièce « la chambre » de la Maison du
+         joueur) — même principe : invisible tant que l'axe est
+         verrouillé. Le pointage à 0 point (nuit courte) est un vrai
+         pointage : le stamp est posé, la journée compte. -->
+    <div class="card saisie-card hidden" id="card-spectre" data-axis="spectre">
+      <h3>🛏️ Nuit dernière <span class="axe-tag spectre"><svg class="type-icon" aria-hidden="true"><use href="#type-spectre"/></svg>Spectre</span></h3>
+      <div class="stamp-plaque hidden" id="stamp-plaque-spectre"></div>
+      <div class="futur-grid" id="sleep-grid">
+        <button class="futur-btn" data-duree="moins6" data-points="0">Nuit courte<small>moins de 6 h · 0 pt, mais pointée</small></button>
+        <button class="futur-btn" data-duree="6-7" data-points="1">Nuit correcte<small>6 à 7 h · 1 pt</small></button>
+        <button class="futur-btn" data-duree="7-8" data-points="2">Bonne nuit<small>7 à 8 h · 2 pts</small></button>
+        <button class="futur-btn" data-duree="plus8" data-points="3">Nuit de champion<small>plus de 8 h · 3 pts</small></button>
+      </div>
+      <!-- Bouton « Capture de l'appli de sommeil » SUPPRIMÉ le
+           2026-12-06 à la demande du joueur : il n'a pas d'appli de
+           sommeil, ce bouton ne lui servait jamais. Le chemin
+           d'émission de l'input « sommeil_capture » a été retiré de
+           l'UI en même temps (app.js) ; les 4 boutons de déclaration
+           et la plaque POINTÉ restent inchangés. -->
+      <p class="card-note">Le matin, un toucher pour la nuit qui vient de se terminer. Même une nuit courte se pointe : déclarer compte toujours, sans commentaire.</p>
+    </div>
+
+    <!-- SOL : Efforts exceptionnels (pièce « l'atelier ») — le minimum
+         vital de la maison n'apparaît NULLE PART (principe validé par
+         le joueur) : seuls ces 8 efforts existent. Aucun point à
+         l'entrée : jugement du soir sur l'ensemble de la journée. -->
+    <div class="card saisie-card hidden" id="card-sol" data-axis="sol">
+      <h3>🔨 Efforts exceptionnels <span class="axe-tag sol"><svg class="type-icon" aria-hidden="true"><use href="#type-sol"/></svg>Sol</span></h3>
+      <div class="futur-grid" id="sol-grid">
+        <button class="futur-btn sol-btn" data-effort="grand-rangement" data-points="2">Grand rangement<small>2 pts</small></button>
+        <button class="futur-btn sol-btn" data-effort="grand-tri" data-points="2">Grand tri<small>2 pts</small></button>
+        <button class="futur-btn sol-btn" data-effort="recurage" data-points="2">Récurage en profondeur<small>2 pts</small></button>
+        <button class="futur-btn sol-btn" data-effort="oublies" data-points="2">Les oubliés<small>vitres, filtres, rideaux · 2 pts</small></button>
+        <button class="futur-btn sol-btn" data-effort="reparation" data-points="2">Réparation / bricolage<small>2 pts</small></button>
+        <button class="futur-btn sol-btn" data-effort="reorganisation" data-points="2">Réorganisation<small>2 pts</small></button>
+        <button class="futur-btn sol-btn" data-effort="gros-dossier" data-points="2">Gros dossier réglé<small>2 pts</small></button>
+        <button class="futur-btn sol-btn" data-effort="enorme-chantier" data-points="5">Énorme chantier<small>5 pts</small></button>
+      </div>
+      <p class="card-note">Que les efforts exceptionnels : le quotidien de la maison (vaisselle, lessive, courses…) ne compte pas — il est déjà fait, bravo quand même. Chaque effort se pointe une fois par jour ; les points sont jugés le soir, sur l'ensemble de la journée.</p>
+    </div>
+
+    <!-- NORMAL : Contact retrouvé + traceur d'énergie (pièce « le
+         salon ») — pas de « Journée tenue » (supprimée par le
+         joueur). L'énergie est un suivi à 0 point, modifiable dans
+         la journée. -->
+    <div class="card saisie-card hidden" id="card-normal" data-axis="normal">
+      <h3>🛋️ Le salon <span class="axe-tag normal"><svg class="type-icon" aria-hidden="true"><use href="#type-normal"/></svg>Normal</span></h3>
+      <button class="action-btn" id="btn-contact">💌 J'ai repris contact</button>
+      <p class="card-note" id="contact-note">Un ami ou un membre de ta famille que tu n'avais pas contacté depuis un moment : <strong>+3 points</strong>, 2 fois par jour au maximum.</p>
+      <div class="chip-row" id="energie-row">
+        <span class="chip-row-label">Énergie du jour :</span>
+        <button class="chip" data-energie="1">Au plus bas</button>
+        <button class="chip" data-energie="2">Bas</button>
+        <button class="chip" data-energie="3">Moyen</button>
+        <button class="chip" data-energie="4">Bien</button>
+        <button class="chip" data-energie="5">Au top</button>
+      </div>
+      <p class="card-note">L'énergie est un simple suivi, sans aucun point : elle dessine ta courbe dans « Ma progression ». Modifiable dans la journée, le dernier toucher fait foi.</p>
+    </div>
+
+    <div class="card day-log-card">
+      <h3><img class="pix-icon" src="assets/icons/clipboard.png" alt="" aria-hidden="true"> Pointages d'aujourd'hui</h3>
+      <ul id="day-log" class="day-log"></ul>
+    </div>
+
+    <!-- MODE PAUSE / ABSENCE (2026-12-02) : interrupteur placé
+         tout en bas des saisies (demande du joueur, 2026-12-04). Actif → le guetteur fige les horloges
+         de conséquences et les événements ; les pointages restent
+         possibles. État : P.pauseMode (voir renderPauseUI). -->
+    <div class="card saisie-card pause-card" id="card-pause">
+      <h3><img class="pix-icon" src="assets/icons/moon-stone.png" alt="" aria-hidden="true"> Mode pause</h3>
+      <p class="card-note">Tu pars quelques jours ? Mets le village en pause : rien ne se dégrade pendant ton absence. Tu peux continuer à pointer si tu veux — seule la dégradation du village s'arrête.</p>
+      <div class="pause-row">
+        <div class="pause-segmented" role="group" aria-label="État du village : actif ou en pause">
+          <button type="button" class="pause-seg-btn is-active" id="btn-pause-actif" aria-pressed="true">Village actif</button>
+          <button type="button" class="pause-seg-btn" id="btn-pause-pause" aria-pressed="false">Village en pause</button>
+        </div>
+        <p class="pause-state" id="pause-state-line">Le village vit normalement.</p>
+      </div>
+    </div>
+
+    <!-- PESÉE LIBRE (demande du joueur, 2026-12-07) : encart
+         replié par défaut — on ne se pèse pas si souvent. Le
+         joueur entre son poids, écrit directement dans
+         P.weightLog ({d, kg} ; une entrée par date : celle du
+         jour est remplacée si on se repèse) et journalisé en
+         input `pesee`. Le guetteur ne fait que LIRE weightLog
+         (paliers, visites surprise, bilan, seuil de protéines). -->
+    <div class="card saisie-card pesee-card" id="card-pesee">
+      <button type="button" class="pesee-toggle" id="pesee-toggle" aria-expanded="false">
+        <span class="pesee-toggle-label">⚖️ Ajouter une pesée</span>
+        <span class="pesee-last" id="pesee-last">Aucune pesée enregistrée</span>
+        <span class="pesee-chev" aria-hidden="true">▾</span>
+      </button>
+      <div class="pesee-body hidden" id="pesee-body">
+        <p class="card-note">Entre ton poids du moment : il rejoint ton journal de pesées — celui du bilan du lundi et de « Ma progression ». Une pesée par jour dans le journal : si tu te repèses aujourd'hui, la nouvelle remplace celle du jour.</p>
+        <div class="pesee-row">
+          <input type="text" id="pesee-input" inputmode="decimal" placeholder="Ex. : 70,0" aria-label="Ton poids en kilogrammes">
+          <span class="pesee-unit">kg</span>
+          <button type="button" class="pesee-save" id="btn-pesee">Enregistrer</button>
+        </div>
+        <div class="pesee-status hidden" id="pesee-status" role="status"></div>
+      </div>
+    </div>
+
+    <!-- RAPPEL DU SOIR (demande du joueur, 2026-12-07) : notification
+         push chaque soir à 23h30 s'il reste des pointages du soir à
+         faire (boisson, repas du soir). L'activation se fait ici,
+         par le joueur (permission du téléphone demandée à ce
+         moment-là) ; l'abonnement est rangé dans son état
+         (pushSubs) et lu par l'envoi du soir. -->
+    <div class="card saisie-card rappel-card" id="card-rappel">
+      <div class="rappel-head">
+        <span class="rappel-title">🔔 Rappel du soir</span>
+        <span class="rappel-state" id="rappel-state">…</span>
+      </div>
+      <p class="card-note">Une notification à <strong>23h30</strong>, seulement les soirs où il te reste des pointages à faire (ta boisson, ton repas du soir). Si tout est pointé, aucun rappel.</p>
+      <button type="button" class="rappel-btn" id="btn-rappel">Activer le rappel</button>
+    </div>
+
+    <!-- DEMANDE DE CHANGEMENT AU MJ (décision du joueur, 2026-12-06) :
+         dernière carte de l'écran des saisies. Le joueur écrit un
+         texte libre → input `demande_mj` ; le guetteur le traite à
+         son prochain passage et corrige le jeu en fonction (voir
+         regles-pointages-mj.md). C'est aussi LE canal de retrait
+         d'un repas : la croix du journal a disparu, on ne supprime
+         plus un repas par un toucher. -->
+    <div class="card demande-mj-card" id="card-demande-mj">
+      <h3>✉️ Demander un changement au Maître du Jeu</h3>
+      <p class="card-note">Une erreur de pointage, un repas à retirer, un oubli à rattraper ? Écris-le ici, avec tes mots : le MJ lit ton message et corrige le jeu en fonction.</p>
+      <textarea id="demande-mj-text" rows="3" placeholder="Ex. : « Enlève mon repas de midi, je me suis trompé de jour » ou « J'ai oublié de pointer ma séance de sport de mardi »…"></textarea>
+      <button type="button" class="demande-mj-send" id="btn-demande-mj">Envoyer au MJ</button>
+      <div class="demande-mj-status hidden" id="demande-mj-status" role="status"></div>
+      <p class="card-note demande-mj-delai">Le MJ traite les demandes à son prochain passage. La correction apparaît directement dans le jeu.</p>
+    </div>
+
+        <div class="saisies-plaque" aria-hidden="true">POINTEUSE</div>
+    <button class="back-btn bottom-back" data-back="home">← Retour à l'accueil</button>
+  </section>
+
+  <!-- ══════════ ÉCRAN ÉVÉNEMENT (paliers) ══════════ -->
+  <section id="screen-event" class="screen hidden">
+    <button class="back-btn" data-back="home">← Accueil</button>
+    <h2>Événement</h2>
+    <div id="event-body"></div>
+    <button class="back-btn bottom-back" data-back="home">← Retour à l'accueil</button>
+  </section>
+
+  <!-- ══════════ ÉCRAN « MA PROGRESSION » (traqueurs RÉELS, pas le jeu) ══════════ -->
+  <section id="screen-progression" class="screen hidden">
+    <button class="back-btn" data-back="home">← Accueil</button>
+    <img class="okuba-deco" src="assets/okuba/okuba-03.png" alt="" aria-hidden="true">
+    <h2>Ma progression</h2>
+    <p class="screen-sub">Tes progrès réels, jour après jour — pas des points de jeu. L'historique est tenu par le MJ à partir de tes pointages ; la journée en cours se remplit au fil de tes saisies.</p>
+    <div class="card prog-top">
+      <p class="prog-streak" id="prog-streak"></p>
+      <div class="prog-period" role="group" aria-label="Période affichée">
+        <button type="button" class="prog-period-btn" data-prog-period="7">7 jours</button>
+        <button type="button" class="prog-period-btn selected" data-prog-period="28">28 jours</button>
+        <button type="button" class="prog-period-btn" data-prog-period="all">Tout</button>
+      </div>
+    </div>
+    <div id="prog-body"></div>
+    <button class="back-btn bottom-back" data-back="home">← Retour à l'accueil</button>
+  </section>
+
+  <!-- ══════════ ÉCRAN GALERIE (photos des colis 📸, demande du joueur, 2026-12-01) ══════════
+       Les photos sont générées par le MJ pendant les missions et
+       déposées dans player_state.data.gallery ; l'appli ne fait que
+       les afficher (grille + plein écran au toucher). -->
+  <!-- ══════════ ÉCRAN BOÎTE AUX LETTRES (2026-12-03) ══════════
+       Les lettres des habitants partis, déposées par le MJ dans
+       player_state.data.mailboxLetters : liste (expéditeur, n°,
+       date, lu/non-lu) puis lecture dans le lecteur lettre
+       (#letter-overlay, panneau texte simple — pas le lecteur VN). -->
+  <section id="screen-mailbox" class="screen hidden">
+    <button class="back-btn" data-back="home">← Accueil</button>
+    <img class="okuba-deco" src="assets/okuba/okuba-01.png" alt="" aria-hidden="true">
+    <h2>📬 Boîte aux lettres</h2>
+    <p class="screen-sub">Les lettres des habitants qui ont quitté le village — ils pensent à Bourg Pointage, et ils écrivent.</p>
+    <div id="mailbox-body"></div>
+    <button class="back-btn bottom-back" data-back="home">← Retour à l'accueil</button>
+  </section>
+
+  <section id="screen-galerie" class="screen hidden">
+    <button class="back-btn" data-back="village">← Village</button>
+    <img class="okuba-deco" src="assets/okuba/okuba-10.png" alt="" aria-hidden="true">
+    <h2>Galerie des missions</h2>
+    <p class="screen-sub">Les photos rapportées par les équipes — envoie un appareil photo jetable (colis du quiz d'Okuba) à une équipe en mission pour en recevoir.</p>
+    <div id="galerie-body"></div>
+    <button class="back-btn bottom-back" data-back="village">← Retour au village</button>
+  </section>
+
+  <!-- ══════════ ÉCRAN POKÉDEX DU VILLAGE (demande du joueur, 2026-12-01 ; amendement n°5 : PAR AXES DU JEU) ══════════
+       Un sélecteur des 9 axes du village (Sport, Alimentation, Eau,
+       Japonais, Normal, Électrik, Spectre, Sol, Feu), chacun ouvrant
+       SA grille : espèces dont le type de l'axe fait partie des types
+       officiels — silhouette + « ??? » pour les inconnues, sprite
+       couleur + nom FR pour les rencontrées, pastille verte ✓ si
+       l'espèce vit actuellement au village. Données statiques :
+       assets/pokedex-data.js (noms FR + types, générés depuis
+       PokeAPI à la construction, aucun appel réseau). -->
+  <section id="screen-pokedex" class="screen hidden">
+    <button class="back-btn" data-back="village">← Village</button>
+    <img class="okuba-deco" src="assets/okuba/okuba-03.png" alt="" aria-hidden="true">
+    <h2>Pokédex du village</h2>
+    <p class="screen-sub">Un Pokédex par axe du village : chaque espèce rencontrée s'inscrit dans le ou les Pokédex de ses types — habitantes actuelles, anciennes habitantes parties du village, visiteuses d'événements.</p>
+    <div class="card pokedex-head">
+      <p class="pokedex-count" id="pokedex-count">0 espèce rencontrée</p>
+      <p class="card-note"><span class="dex-dot-demo" aria-hidden="true">✓</span> = vit actuellement au village</p>
+    </div>
+    <!-- Accès au Registre des habitants (2026-12-05) : son bouton
+         du village a été retiré ; la vue d'ensemble des habitants
+         (fiches, partis, caractères révélés) s'ouvre d'ici. -->
+    <button class="buy-btn nav-panel-btn nav-registre" id="btn-pokedex-registre"><img class="nav-wide-bg" src="assets/nav-wide/registre.webp" alt="" aria-hidden="true"><span class="nav-panel-label">Registre des habitants</span></button>
+    <div id="pokedex-selector" class="pokedex-selector"></div>
+    <div id="pokedex-gridwrap" class="hidden">
+      <button class="back-btn" id="btn-pokedex-back">← Tous les axes</button>
+      <h3 id="pokedex-grid-title" class="pokedex-grid-title"></h3>
+      <p class="pokedex-grid-count" id="pokedex-grid-count"></p>
+      <div id="pokedex-grid" class="pokedex-grid"></div>
+    </div>
+    <button class="back-btn bottom-back" data-back="village">← Retour au village</button>
+  </section>
+
+  <!-- ══════════ ÉCRAN CLASSEUR DE CARTES (Boosters de cartes japonaises, 2026-12-02) ══════════
+       La collection du joueur : une page par catégorie (onglets),
+       grille des cartes du set en cours — possédées : silhouette
+       tant qu'elles ne sont pas maîtrisées, couleur + étoile une
+       fois maîtrisées ; manquantes : un grand « ? » dans la fenêtre
+       (ni silhouette, ni nom, ni notion), numéro conservé. Toucher
+       une carte possédée l'ouvre en plein écran (recto/verso).
+       Données : MJ.cardCatalogue (game_state) + P.cards (état joueur). -->
+  <section id="screen-collection" class="screen hidden">
+    <button class="back-btn" data-back="village">← Village</button>
+    <img class="okuba-deco" src="assets/okuba/okuba-04.png" alt="" aria-hidden="true">
+    <h2>Classeur de cartes</h2>
+    <p class="screen-sub">Tes cartes de japonais N3, gagnées booster après booster. Les cartes manquantes affichent un grand « ? » — leur numéro, lui, est bien là.</p>
+    <div class="card collection-head">
+      <p class="collection-count" id="collection-count">0 / 0 cartes</p>
+      <p class="card-note" id="collection-note"></p>
+    </div>
+    <!-- TROPHÉES PAR SET (2026-12-02) : bloc rendu par renderCollection
+         sous les compteurs Collection/Maîtrise du set affiché —
+         débloqués en couleur avec leur date, verrouillés en gris
+         avec la progression réelle « x/seuil ». Le titre « Maître
+         de <set> » y apparaît quand le set est entièrement maîtrisé. -->
+    <!-- BIBLIOTHÈQUE ÉPURÉE (2026-12-02) : les Trophées ont quitté
+         le Classeur — ils ont leur écran autonome (#screen-trophees),
+         ouvert depuis la grille de la Bibliothèque. Le Classeur ne
+         garde que les compteurs Collection/Maîtrise et les cartes. -->
+    <!-- ALBUMS PAR SET (passage de set, 2026-12-02) : un album par
+         set présent au catalogue, le plus récent ouvert par défaut,
+         les anciens repliés — rendu par renderCollection dans
+         #collection-albums (chaque album ouvert porte ses onglets
+         .collection-tabs et sa grille .collection-grid). -->
+    <div id="collection-albums"></div>
+    <button class="back-btn bottom-back" data-back="village">← Retour au village</button>
+  </section>
+
+  <!-- ══════════ ÉCRAN TROPHÉES (autonome, BIBLIOTHÈQUE ÉPURÉE 2026-12-02) ══════════ -->
+  <section id="screen-trophees" class="screen hidden">
+    <button class="back-btn" id="trophees-back-top">← Bibliothèque</button>
+    <h2>Trophées</h2>
+    <p class="screen-sub">Tes exploits de collectionneur et d'étudiant, set par set : débloqués en couleur avec leur date, verrouillés en gris avec ta progression.</p>
+    <div id="trophees-full"></div>
+    <button class="back-btn bottom-back" id="trophees-back-bottom">← Retour à la Bibliothèque</button>
+  </section>
+
+  <!-- ══════════ ÉCRAN DE LIEU (dédié, SANS la carte) ══════════ -->
+  <section id="screen-lieu" class="screen hidden">
+    <button class="back-btn lieu-back" id="lieu-back-top">← Retour au village</button>
+    <div id="lieu-swipe-nav" class="lieu-swipe-nav hidden" aria-label="Navigation entre les lieux"></div>
+    <div id="lieu-body"></div>
+    <button class="back-btn bottom-back lieu-back" id="lieu-back-bottom">← Retour au village</button>
+  </section>
+
+  <!-- ══════════ ÉCRAN VILLAGE ══════════ -->
+  <section id="screen-village" class="screen hidden">
+    <button class="back-btn" data-back="home">← Accueil</button>
+    <h2>Le village</h2>
+
+    <div class="village-frame">
+      <canvas id="village-canvas" width="720" height="2160"></canvas>
+      <div id="okuba-bubble" class="okuba-bubble hidden" role="status"><span class="okuba-bubble-name">Okuba</span><p id="okuba-bubble-text"></p></div>
+      <!-- Bulle de relation (2026-12-02) : au toucher d'un résident,
+           son commentaire sur sa cible du jour, 3 s, puis sa fiche.
+           Même style DS que la bulle d'Okuba ; la puce porte le nom
+           du Pokémon qui parle. Voir onWalkerClick dans app.js. -->
+      <div id="relation-bubble" class="okuba-bubble relation-bubble hidden" role="status"><span class="okuba-bubble-name" id="relation-bubble-name"></span><p id="relation-bubble-text"></p></div>
+      <!-- Badge « ! » rouge du quiz d'Okuba (mécanique validée par le
+           joueur, 2026-12-01) : positionné au-dessus du marcheur
+           d'Okuba par drawVillage, visible uniquement quand un quiz
+           est prêt (voir quizReady dans app.js). -->
+      <div id="okuba-quiz-badge" class="okuba-quiz-badge hidden" aria-hidden="true">!</div>
+      <button id="btn-missions" class="missions-fab"><img class="pix-icon" src="assets/icons/clipboard.png" alt="" aria-hidden="true"> Missions <span class="fab-badge" id="missions-badge"></span></button>
+    </div>
+    <p class="screen-sub">Les habitants se baladent entre les lieux. <strong>Touche un Pokémon</strong> pour découvrir sa fiche ; la <strong>Maison Commune</strong>, le <strong>Bazar</strong> et la <strong>Pointeuse</strong> s'ouvrent aussi au toucher, comme tous les lieux du village.</p>
+    <!-- Grille de boutons des lieux SUPPRIMÉE le 2026-12-05 (demande
+         du joueur, 2026-12-04 au soir : « Je pense qu'il n'est pas
+         nécessaire de garder ses boutons ») : tous les lieux
+         s'ouvrent au toucher sur la carte elle-même (CLICK_ZONES
+         dans app.js), et les pièces débloquées de la maison via le
+         hub de la Maison du joueur, lui aussi touché sur la carte. -->
+
+    <!-- Composition finale de l'écran Village (demande du joueur,
+         2026-12-05) : exactement 4 gros boutons sous la carte, dans
+         cet ordre — Pokédex du village, Galerie des missions,
+         Classeur de cartes, Archives. Les boutons « Registre des
+         habitants », « Le Bazar » et « Absents » ont été retirés :
+         le Registre s'ouvre depuis l'écran Pokédex (bouton dédié),
+         le Bazar en touchant son bâtiment sur la carte, et les
+         retours de mission se lisent au Registre et sur les cartes
+         de missions en cours. -->
+    <div class="village-tabs" role="tablist">
+      <button class="vtab vtab-wide nav-pokedex" data-goto="pokedex"><img class="vtab-bg" src="assets/nav-wide/pokedex.webp" alt="" aria-hidden="true"><span class="vtab-veil" aria-hidden="true"></span><span class="nav-label">Pokédex du village</span></button>
+      <button class="vtab vtab-wide nav-galerie" data-goto="galerie"><img class="vtab-bg" src="assets/nav-wide/galerie.webp" alt="" aria-hidden="true"><span class="vtab-veil" aria-hidden="true"></span><span class="nav-label">Galerie des missions</span></button>
+      <button class="vtab vtab-wide nav-classeur" data-goto="collection"><img class="vtab-bg" src="assets/nav-wide/classeur.webp" alt="" aria-hidden="true"><span class="vtab-veil" aria-hidden="true"></span><span class="nav-label">Classeur de cartes</span></button>
+      <!-- Bouton « Le Bazar » retiré le 2026-12-05 (demande du joueur) :
+           le Bazar reste accessible en touchant son bâtiment sur la
+           carte du village (CLICK_ZONES → openLieu("boutique")) et par
+           la pastille Potins du bandeau ; l'écran et le panneau
+           #vpanel-boutique sont inchangés. -->
+      <button class="vtab vtab-wide nav-souvenirs" data-vtab="souvenirs"><img class="vtab-bg" src="assets/nav-wide/souvenirs.webp" alt="" aria-hidden="true"><span class="vtab-veil" aria-hidden="true"></span><span class="nav-label">Archives</span></button>
+    </div>
+
+    <div id="vpanel-registre" class="vpanel hidden"></div>
+    <!-- Onglet « Absents » SUPPRIMÉ le 2026-12-05 (demande du
+         joueur : « Ça aussi j'en ai pas besoin ») : son information
+         est redondante — le Registre affiche pour CHAQUE habitant sa
+         pastille de statut (« En mission » + pastille « revient
+         dans… », ou « Parti »), la fiche détail reprend le même
+         contenu, et les cartes des missions en cours portent le
+         temps restant et les icônes des participants. -->
+
+    <!-- LE BAZAR — écran-carrefour de la boutique (2026-12-02) : un
+         HUB à deux énormes boutons néon rétro arcade (BOOSTERS à
+         gauche, payés en Baies ; APARTÉS à droite, payés en Potins)
+         et deux SOUS-VUES dans le même panneau. Le nom du carrefour
+         vit dans la constante SHOP_NAME d'app.js : le titre du hub
+         et les libellés de retour sont remplis depuis elle. -->
+    <div id="vpanel-boutique" class="vpanel hidden">
+      <div id="shop-hub">
+        <div class="shop-hub-marquee">
+          <span class="hub-spark" aria-hidden="true">✦</span>
+          <h3 class="shop-hub-title" id="shop-hub-title">Le Bazar</h3>
+          <span class="hub-spark" aria-hidden="true">✦</span>
+        </div>
+        <div class="shop-hub-btns">
+          <button class="shop-hub-btn hub-boosters" id="hub-btn-boosters" aria-label="Ouvrir la boutique des boosters de cartes japonaises">
+            <span class="hub-label">BOOSTERS</span>
+            <span class="hub-art hub-art-pack"><span id="hub-pack-art"></span><span class="hub-spark s1" aria-hidden="true">✦</span><span class="hub-spark s2" aria-hidden="true">✦</span></span>
+            <span class="hub-sub">Cartes japonaises N3 à collectionner</span>
+            <span class="hub-currency">Payés en Baies</span>
+          </button>
+          <button class="shop-hub-btn hub-apartes" id="hub-btn-apartes" aria-label="Ouvrir la boutique des apartés">
+            <span class="hub-label">APARTÉS</span>
+            <span class="hub-art hub-art-scene">
+              <span class="hub-curtain left" aria-hidden="true"></span><span class="hub-curtain right" aria-hidden="true"></span><span class="hub-valance" aria-hidden="true"></span>
+              <img class="hub-teapot" src="assets/icons/potins.png" alt="">
+            </span>
+            <span class="hub-sub">Scènes entre habitants</span>
+            <span class="hub-currency">Payés en Potins</span>
+          </button>
+        </div>
+        <div class="shop-hub-carpet" aria-hidden="true"></div>
+      </div>
+      <div id="shop-view-boosters" class="hidden">
+        <button class="shop-back" data-shop-back>← Retour</button>
+        <!-- BOOSTERS DE CARTES JAPONAISES (2026-12-02) : les 4 paquets
+             du set en cours, rendus par renderBoosters() dans app.js. -->
+        <div id="shop-boosters"></div>
+      </div>
+      <div id="shop-view-apartes" class="hidden">
+        <button class="shop-back" data-shop-back>← Retour</button>
+        <div class="shop-head">
+          <img class="okuba-deco" src="assets/okuba/okuba-04.png" alt="" aria-hidden="true">
+          <p>Okuba transmet les demandes d'aparté sans jamais en dévoiler le contenu. « C'est le principe d'un potin. » Le MJ propose le premier personnage ; <strong>tu choisis librement le second</strong> parmi tous les habitants. Si la scène du duo est déjà écrite, elle arrive tout de suite ; sinon, le MJ l'écrit de son côté et te prévient quand elle est prête.</p>
+          <button class="action-btn reroll" id="btn-reroll">↻ Relancer la sélection — 5 Potins</button>
+        </div>
+        <div id="shop-ready"></div>
+        <div id="shop-pending"></div>
+        <!-- Carte FÊTE DU VILLAGE (2026-12-03) : carte dédiée, rendue
+             par renderShopFete() — états achetable / en préparation /
+             prête, pilotés par l'état partagé. -->
+        <div id="shop-fete"></div>
+        <!-- Bons de FÊTE GRATUITE (2026-12-03) : bons offerts lors des visites surprise, rendus par renderShopVouchers() au voisinage de la carte Fête. -->
+        <div id="shop-vouchers"></div>
+        <div id="shop-list"></div>
+      </div>
+    </div>
+
+    <div id="vpanel-souvenirs" class="vpanel hidden"></div>
+
+    <button class="back-btn bottom-back" data-back="home">← Retour à l'accueil</button>
+  </section>
+
+  <!-- ══════════ FICHE D'HABITANT (modale, au clic sur un Pokémon du village) ══════════ -->
+  <div id="fiche-overlay" class="overlay center hidden">
+    <div class="overlay-box fiche-box">
+      <div class="overlay-head">
+        <h3><img class="pix-icon" src="assets/icons/book.png" alt="" aria-hidden="true"> Fiche d'habitant</h3>
+        <button class="close-btn" id="btn-close-fiche">✕</button>
+      </div>
+      <div id="fiche-content"></div>
+    </div>
+  </div>
+
+  <!-- ══════════ DÉTAIL D'UNE JAUGE (modale, au toucher sur une mini-jauge du bandeau) ══════════ -->
+  <div id="gauge-overlay" class="overlay center hidden">
+    <div class="overlay-box fiche-box">
+      <div class="overlay-head">
+        <h3><img class="pix-icon" src="assets/icons/chart.png" alt="" aria-hidden="true"> Détail de la jauge</h3>
+        <button class="close-btn" id="btn-close-gauge">✕</button>
+      </div>
+      <div id="gauge-content"></div>
+    </div>
+  </div>
+
+  <!-- ══════════ FENÊTRE REPAS — POINTAGE MANUEL PAR CRÉNEAU (refonte S6, 2026-12-05) ══════════ -->
+  <div id="meal-overlay" class="overlay hidden">
+    <div class="overlay-box">
+      <div class="overlay-head">
+        <h3 id="meal-overlay-title"><img class="pix-icon" src="assets/icons/plate.png" alt="" aria-hidden="true"> Repas — pointage manuel</h3>
+        <button class="close-btn" id="btn-close-meal">✕</button>
+      </div>
+      <div id="meal-overlay-body"></div>
+    </div>
+  </div>
+
+  <!-- ══════════ FENÊTRE BOISSON PROTÉINÉE — GRAMMAGE SEUL (refonte S6, 2026-12-05) ══════════ -->
+  <div id="protein-overlay" class="overlay center hidden">
+    <div class="overlay-box fiche-box">
+      <div class="overlay-head">
+        <h3>🥤 Boisson protéinée</h3>
+        <button class="close-btn" id="btn-close-protein">✕</button>
+      </div>
+      <p class="meal-protein-q">Combien de protéines ?</p>
+      <div class="meal-protein-chips" id="protein-chips">
+        <button class="meal-protein-chip" data-prot="15">15 g</button>
+        <button class="meal-protein-chip" data-prot="20">20 g</button>
+        <button class="meal-protein-chip" data-prot="25">25 g</button>
+        <button class="meal-protein-chip" data-prot="30">30 g</button>
+        <button class="meal-protein-chip" data-prot="40">40 g</button>
+      </div>
+      <p class="card-note">Un toucher et c'est pointé. Les calories, le MJ les estime de son côté — toi, tu ne donnes que les protéines.</p>
+    </div>
+  </div>
+
+  <!-- ══════════ PANNEAU DES MISSIONS (overlay) ══════════ -->
+  <div id="missions-overlay" class="overlay hidden">
+    <div class="overlay-box">
+      <div class="overlay-head">
+        <h3><img class="pix-icon" src="assets/icons/clipboard.png" alt="" aria-hidden="true"> Tableau des missions — Maison Commune</h3>
+        <img class="okuba-deco-head" src="assets/okuba/okuba-08.png" alt="" aria-hidden="true">
+        <button class="close-btn" id="btn-close-missions">✕</button>
+      </div>
+      <div id="missions-list"></div>
+    </div>
+  </div>
+
+  <!-- ══════════ GRAND CHANTIER — CHOIX DE L'ASPECT DE VIE (refonte 2026-12-03) ══════════ -->
+  <div id="chantier-overlay" class="overlay center hidden">
+    <div class="overlay-box fiche-box">
+      <div class="overlay-head">
+        <h3>🌱 Améliorer ma qualité de vie</h3>
+        <button class="close-btn" id="btn-close-chantier">✕</button>
+      </div>
+      <p class="chantier-choice-note">Quel aspect de ta vie veux-tu améliorer en ce moment ? Le Grand Chantier correspondant apparaîtra au tableau des missions — sa durée, son équipe et ses compétences requises seront affichées sur sa carte.</p>
+      <div id="chantier-aspects"></div>
+    </div>
+  </div>
+
+  <!-- ══════════ MISSIONS EN COURS (modale de l'accueil, regroupée par mission) ══════════ -->
+  <div id="missions-home-overlay" class="overlay center hidden">
+    <div class="overlay-box fiche-box">
+      <div class="overlay-head">
+        <h3><img class="pix-icon" src="assets/icons/hammer.png" alt="" aria-hidden="true"> Missions en cours</h3>
+        <button class="close-btn" id="btn-close-missions-home">✕</button>
+      </div>
+      <div id="missions-home-content"></div>
+    </div>
+  </div>
+
+  <!-- ══════════ POP-UP DE FIN DE MISSION (2026-12-02) ══════════
+       Affichée quand une mission terminée (récompense non récupérée)
+       a son récit écrit par le MJ : narration en prose, bloc des
+       gains calculé par l'appli à l'affichage, boutons « Récupérer
+       la récompense » / « Plus tard ». Contenu rendu par app.js
+       (openMissionStory) ; le ✕ vaut « Plus tard ». -->
+  <div id="mission-story-overlay" class="overlay center hidden">
+    <div class="overlay-box fiche-box">
+      <div class="overlay-head">
+        <h3><img class="pix-icon" src="assets/icons/check.png" alt="" aria-hidden="true"> Mission terminée</h3>
+        <button class="close-btn" id="btn-close-mission-story">✕</button>
+      </div>
+      <div id="mission-story-content"></div>
+    </div>
+  </div>
+
+  <!-- ══════════ CÉLÉBRATION DE TROPHÉE (2026-12-02) ══════════
+       Modale de célébration des trophées par set : affichée par
+       showNextTrophyCeleb (app.js) à chaque déblocage, en file
+       (une à la fois), différée pendant les flux fragiles (VN,
+       quiz, booster, pop-up d'histoire). Aucun bouton de fermeture :
+       le bouton « Super ! » du contenu enchaîne la file. -->
+  <div id="trophy-overlay" class="overlay center hidden">
+    <div class="overlay-box fiche-box trophy-box">
+      <div class="overlay-head">
+        <h3>🏆 Trophée</h3>
+      </div>
+      <div id="trophy-content"></div>
+    </div>
+  </div>
+
+  <!-- ══════════ QUIZ D'OKUBA & COLIS (modale, 2026-12-01 ; catalogue refondu le 2026-12-02) ══════════
+       Une seule modale, plusieurs étapes rendues par app.js :
+       question QCM → verdict → choix entre 2 colis → choix de
+       l'équipe → (membre si Boisson protéinée) → confirmation.
+       Sert aussi l'envoi d'un colis depuis la réserve (entrée
+       directe à l'étape équipe). -->
+  <div id="quiz-overlay" class="overlay center hidden">
+    <div class="overlay-box fiche-box">
+      <div class="overlay-head">
+        <h3><img class="pix-icon" src="assets/icons/hourglass.png" alt="" aria-hidden="true"> Quiz de la Pointeuse !</h3>
+        <button class="close-btn" id="btn-close-quiz">✕</button>
+      </div>
+      <div id="quiz-content"></div>
+    </div>
+  </div>
+
+  <!-- ══════════ PHOTO PLEIN ÉCRAN (galerie) ══════════ -->
+  <div id="gallery-overlay" class="overlay center hidden">
+    <div class="overlay-box fiche-box gallery-box">
+      <div class="overlay-head">
+        <h3><img class="pix-icon" src="assets/icons/camera.png" alt="" aria-hidden="true"> Photo de mission</h3>
+        <button class="close-btn" id="btn-close-gallery">✕</button>
+      </div>
+      <div id="gallery-content"></div>
+    </div>
+  </div>
+
+  <!-- ══════════ CONFIRMATION DE SUPPRESSION D'UNE PHOTO (lot Galerie, 2026-12-02) ══════════
+       Suppression UNITAIRE et définitive : la confirmation retire
+       l'entrée de player_state.data.gallery ET pose un tombstone
+       dans player_state.data.galleryDeleted (voir app.js) — aucune
+       suppression automatique n'existe nulle part dans le jeu. -->
+  <div id="gallery-del-overlay" class="overlay center hidden">
+    <div class="overlay-box fiche-box">
+      <div class="overlay-head">
+        <h3>Supprimer définitivement cette photo ?</h3>
+        <button class="close-btn" id="btn-close-gallery-del">✕</button>
+      </div>
+      <p id="gallery-del-text" class="gallery-del-text"></p>
+      <div class="btn-row gallery-del-btns">
+        <button class="action-btn gallery-del-confirm" id="btn-gallery-del-confirm">Supprimer</button>
+        <button class="action-btn" id="btn-gallery-del-cancel">Annuler</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ══════════ CONFIRMATION DE SUPPRESSION D'UN COLIS EN RÉSERVE (2026-12-02) ══════════
+       Même patron que la suppression de photo : suppression
+       définitive et sans contrepartie ; la confirmation retire
+       l'entrée de player_state.data.quiz.reserve ET pose un
+       tombstone dans quiz.reserveDeleted (voir app.js) — le colis
+       supprimé ne ressuscite jamais à la synchro. -->
+  <div id="colis-del-overlay" class="overlay center hidden">
+    <div class="overlay-box fiche-box">
+      <div class="overlay-head">
+        <h3>Supprimer définitivement ce colis ?</h3>
+        <button class="close-btn" id="btn-close-colis-del">✕</button>
+      </div>
+      <p id="colis-del-text" class="gallery-del-text"></p>
+      <div class="btn-row gallery-del-btns">
+        <button class="action-btn gallery-del-confirm" id="btn-colis-del-confirm">Supprimer</button>
+        <button class="action-btn" id="btn-colis-del-cancel">Annuler</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ══════════ LECTEUR LETTRE (boîte aux lettres, 2026-12-03) ══════════
+       Panneau texte simple, volontairement distinct du lecteur VN :
+       en-tête (titre + expéditeur), corps de la lettre, fermeture.
+       L'ouverture d'une lettre la marque lue (voir openLetter). -->
+  <div id="letter-overlay" class="overlay center hidden">
+    <div class="overlay-box letter-box">
+      <div class="overlay-head">
+        <h3 id="letter-title">Lettre</h3>
+        <button class="close-btn" id="btn-close-letter">✕</button>
+      </div>
+      <p id="letter-meta" class="letter-meta"></p>
+      <p id="letter-text" class="letter-text"></p>
+    </div>
+  </div>
+
+  <!-- ══════════ LECTEUR VISUAL NOVEL (scène d'ouverture) ══════════ -->
+  <div id="vn-overlay" class="vn-overlay hidden">
+    <div class="vn-stage" id="vn-stage">
+      <div class="vn-bg"></div>
+      <img id="vn-art-left" class="vn-art left hidden" alt="">
+      <img id="vn-art-right" class="vn-art right hidden" alt="">
+      <div class="vn-box" id="vn-box">
+        <div class="vn-name" id="vn-name">Okuba</div>
+        <p class="vn-text" id="vn-text"></p>
+        <div class="vn-next">▼</div>
+      </div>
+      <button class="vn-skip" id="vn-skip">Passer »</button>
+    </div>
+  </div>
+
+  <!-- ══════════ LECTEUR D'APARTÉ (plateau unique) ══════════ -->
+  <div id="aparte-overlay" class="vn-overlay hidden">
+    <div class="vn-stage aparte-stage">
+      <div class="curtain left"></div>
+      <div class="curtain right"></div>
+      <!-- Fond « bureau de l'Institut » des scènes de Bilan
+           hebdomadaire : calque affiché par playBilan seulement si
+           assets/bilan/bureau-institut.webp existe (repli : fond
+           de scène habituel) ; masqué à chaque nouvelle scène. -->
+      <div id="ap-bg" class="ap-bg hidden"></div>
+      <div id="ap-event-banner" class="ap-event-banner hidden">★ Événement ★</div>
+      <img id="ap-art-left" class="vn-art left hidden" alt="">
+      <img id="ap-art-right" class="vn-art right hidden" alt="">
+      <!-- Panneau PHOTO de fin de scène (lot Galerie, 2026-12-02) :
+           affiché par le lecteur comme DERNIER panneau quand la
+           scène a une photo liée (aparté palier 45, finale
+           d'événement…) — la mention exacte est portée par la
+           légende ; masqué pour toute ligne ordinaire. -->
+      <div id="ap-photo" class="ap-photo hidden">
+        <img id="ap-photo-img" alt="Photo souvenir">
+        <p class="ap-photo-caption">Photo ajoutée à la galerie</p>
+      </div>
+      <!-- Panneau COURBE du Bilan hebdomadaire (2026-12-05,
+           forme plein écran validée — APERCU-3) : affiché par le
+           lecteur sur une ligne de speaker « courbe » — grand
+           panneau lavande « Depuis le tout début » avec la courbe
+           de poids en SVG (tracée par bilanChartSVG depuis les
+           pesées, marqueurs de paliers dérivés du poids de
+           départ) ; masqué pour toute autre ligne. -->
+      <div id="ap-chart" class="ap-chart hidden">
+        <div class="ap-chart-head">Depuis le tout début</div>
+        <div class="ap-chart-body" id="ap-chart-body"></div>
+        <div class="ap-chart-foot">Suivi du poids — objectif progressif</div>
+      </div>
+      <!-- Chip DONNÉES du Bilan hebdomadaire (forme validée —
+           APERCU-2) : posé par le lecteur sur une ligne de
+           speaker « donnees » (items), en bas à droite du
+           plateau ; reste visible jusqu'à la prochaine ligne
+           « donnees » (items vide = masqué). -->
+      <div id="ap-data" class="ap-data hidden"><span class="ap-data-ico" aria-hidden="true">📊</span><span class="ap-data-items" id="ap-data-items"></span></div>
+      <div class="vn-box" id="ap-box">
+        <div class="vn-name" id="ap-name"></div>
+        <p class="vn-text" id="ap-text"></p>
+        <!-- Questionnaire de fin de bilan (2026-12-05) : rempli par
+             app.js (renderBilanQuest) UNIQUEMENT au premier visionnage
+             d'un bilan — 6 questions fixes de Romain, réponses par
+             touches, bouton « Passer » toujours visible. Masqué pour
+             toute autre lecture. -->
+        <div id="ap-quest" class="bilan-quest hidden">
+          <div id="ap-quest-progress" class="bilan-quest-progress"></div>
+          <div id="ap-quest-choices" class="bilan-quest-choices"></div>
+          <button type="button" id="ap-quest-skip" class="bilan-quest-skip">Passer</button>
+        </div>
+        <div class="vn-next">▼</div>
+      </div>
+      <button class="vn-skip" id="ap-close">Fermer ✕</button>
+    </div>
+  </div>
+
+  <!-- ══════════ OUVERTURE D'UN BOOSTER (façon Pocket, 2026-12-02) ══════════
+       Une seule modale, étapes rendues par app.js : le paquet à
+       déchirer → les 5 cartes révélées une à une (recto, verso au
+       toucher, la plus rare en dernier) → le récapitulatif. Les cartes
+       sont ajoutées à la collection dès le tirage : fermer la modale
+       en cours de route ne perd jamais une carte payée. -->
+  <div id="booster-overlay" class="overlay center hidden">
+    <div class="overlay-box fiche-box booster-box">
+      <div class="overlay-head">
+        <h3>🃏 Ouverture du booster</h3>
+        <button class="close-btn" id="btn-close-booster">✕</button>
+      </div>
+      <div id="booster-content"></div>
+    </div>
+  </div>
+
+  <!-- ══════════ CARTE PLEIN ÉCRAN (classeur, 2026-12-02) ══════════
+       La carte du classeur en grand, au gabarit V4 : toucher la carte
+       la retourne (recto ↔ verso). -->
+  <div id="card-overlay" class="overlay center hidden">
+    <div class="overlay-box fiche-box cardview-box">
+      <div class="overlay-head">
+        <h3>🃏 Carte</h3>
+        <button class="close-btn" id="btn-close-cardview">✕</button>
+      </div>
+      <div id="cardview-content"></div>
+    </div>
+  </div>
+
+  <!-- ══════════ RÉVISION LIBRE (Bibliothèque, 2026-12-02) ══════════
+       Entraînement libre façon Anki, SANS enjeu : aucune récompense
+       (ni Potins, ni Baies, ni pointage Psy). Cartes piochées au
+       hasard dans la collection POSSÉDÉE ; recto → toucher pour le
+       verso (sens + exemple en furigana) → « Je savais ✓ » /
+       « À revoir ✗ » (celles-ci reviennent dans la file). À la fin
+       ou à l'arrêt, UN input `revision_libre` part au MJ pour rendre
+       les cartes ratées prioritaires dans les prochains tests. -->
+  <div id="revision-overlay" class="overlay center hidden">
+    <div class="overlay-box fiche-box revision-box">
+      <div class="overlay-head">
+        <h3>🔁 Révision libre</h3>
+        <button class="close-btn" id="btn-close-revision">✕</button>
+      </div>
+      <div id="revision-content"></div>
+    </div>
+  </div>
+
+  <!-- ══════════ EXAMEN DU JOUR (modale, BIBLIOTHÈQUE ÉPURÉE 2026-12-02) ══════════
+       L'examen vit dans cette modale : #exam-slot y est rendu par
+       renderExam (état du jour repliable + résultats passés), ouvert
+       par la moitié Examen du bouton divisé de la Bibliothèque. -->
+  <div id="exam-overlay" class="overlay center hidden">
+    <div class="overlay-box fiche-box biblio-exam-box">
+      <div class="overlay-head">
+        <h3>Examen du jour</h3>
+        <button class="close-btn" id="btn-close-exam">✕</button>
+      </div>
+      <div id="exam-slot"></div>
+    </div>
+  </div>
+
+  <!-- ══════════ RÉVISION LIBRE — CHOIX DU MODE (modale, BIBLIOTHÈQUE ÉPURÉE 2026-12-02) ══════════
+       Les 5 modes s'y choisissent APRÈS le clic sur la moitié
+       Révision ; toucher un mode lance la révision (startRevision). -->
+  <div id="revmodes-overlay" class="overlay center hidden">
+    <div class="overlay-box fiche-box">
+      <div class="overlay-head">
+        <h3>Révision libre</h3>
+        <button class="close-btn" id="btn-close-revmodes">✕</button>
+      </div>
+      <div id="revmodes-content"></div>
+    </div>
+  </div>
+
+  <div id="toast" class="toast hidden"></div>
+
+  <!-- FLÈCHE D'ATTENTION (décision du joueur, 2026-12-05) : petite
+       pastille fixe en bas de l'écran, affichée seulement sur
+       l'accueil (et l'écran Village pour un nouveau lieu) quand un
+       élément nouveau non vu se trouve plus bas ; clic = défilement
+       doux jusqu'à l'élément. Pilotée par updateAttentionArrow
+       dans app.js ; masquée partout ailleurs. -->
+  <button id="attention-arrow" class="attention-arrow hidden" type="button" aria-label="Aller à l'élément nouveau"></button>
+</main>
+
+<footer class="app-footer">
+  <div class="footer-panel">
+    <span class="footer-line">Bourg Pointage — V1 · État du village publié par le MJ</span>
+    <span id="sync-note" class="sync-note hidden"></span>
+  </div>
+  <div class="footer-replay-row">
+    <button class="footer-replay-btn" id="btn-replay-opening">Revoir la scène d'ouverture</button>
+    <button class="footer-replay-btn" id="btn-replay-tutorial">Revoir la présentation des onglets</button>
+  </div>
+</footer>
+
+<script src="config.js"></script>
+<script src="assets/pokedex-data.js"></script>
+<script src="app.js"></script>
+<script src="dojo-gen.js"></script>
+<script src="dojo.js"></script>
+</body>
+</html>
