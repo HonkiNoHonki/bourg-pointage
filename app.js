@@ -10962,6 +10962,16 @@ function cardVersoHTML(card, opts) {
   const maskedCtx = !!(opts.hideNotion || opts.hideReading || opts.hideExemple || opts.hideSens ||
     opts.blurNotion || opts.blurReading || opts.blurExemple || opts.blurSens || opts.testMode);
   const sensHTML = (!maskedCtx && card.composes) ? `${bcEsc(card.sens)} — ${bcEsc(card.composes)}` : bcEsc(card.sens);
+  /* AIDE MÉMOIRE VISUELLE (2026-12-07, demande du joueur) : même règle
+     anti-fuite que les composés — l'aide décompose la notion, elle
+     écrirait la réponse dans l'énoncé. Consultation libre seulement :
+     en contexte masqué, le bloc n'existe pas dans le HTML. */
+  const aideHTML = (!maskedCtx && card.aide)
+    ? `<div class="bc-aide-block">
+        <div class="bc-sec-label bc-aide-label">${card.cat === "grammaire" ? "AIDE FORME" : "AIDE KANJI"}</div>
+        <div class="bc-aide">${bcEsc(card.aide)}</div>
+      </div>`
+    : "";
   const exRuby = card.exempleRuby ? card.exempleRuby : bcEsc(card.exempleJp || "");
   const footName = bcCardName(card);
   const footNote = card.keigo ? "keigo · " + (typeof card.keigo === "string" && card.keigo.trim() ? card.keigo.trim().toLowerCase() : "honorifique") : (BC_TIER_NOTE[card.tier] || "");
@@ -10982,6 +10992,7 @@ function cardVersoHTML(card, opts) {
     <div class="bc-v-body">
       <div class="bc-sec-label">SENS</div>
       <div class="bc-sens${opts.blurSens ? " bc-blur" : ""}">${sensHTML}</div>
+      ${aideHTML}
       ${opts.hideExemple ? "" : `<div class="bc-ex-block${opts.blurExemple ? " bc-blur" : ""}">
         <div class="bc-sec-label">EXEMPLE</div>
         <div class="bc-ex-jp">${exRuby}</div>

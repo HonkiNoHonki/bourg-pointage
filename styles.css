@@ -2313,6 +2313,9 @@ button.colis-card:active{transform:translateY(2px);box-shadow:none}
 .bc-v-body{padding:5.7cqw 7cqw 6.1cqw;display:flex;flex-direction:column;flex:1}
 .bc-sec-label{font-size:3.2cqw;font-weight:900;letter-spacing:.3em;color:var(--dark);margin-bottom:2cqw}
 .bc-sens{font-size:5.7cqw;line-height:1.6;font-weight:700;color:#1c2340}
+.bc-aide-block{margin-top:5cqw;border-left:1.1cqw solid var(--dore);background:rgba(201,162,39,.08);border-radius:0 1.6cqw 1.6cqw 0;padding:2.8cqw 3.4cqw 3cqw}
+.bc-aide-label{font-size:2.7cqw;margin-bottom:1.4cqw}
+.bc-aide{font-size:4.3cqw;line-height:1.55;font-weight:600;color:#454c74}
 .bc-ex-block{margin-top:7cqw}
 .bc-ex-jp{font-size:5.4cqw;line-height:2.05;color:#1c2340}
 .bc-ex-jp ruby{ruby-align:center}
