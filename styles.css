@@ -2277,8 +2277,10 @@ button.colis-card:active{transform:translateY(2px);box-shadow:none}
 .bc-flip{container-type:inline-size;width:100%;aspect-ratio:460/640;perspective:1200px;cursor:pointer}
 .bc-flip-inner{position:relative;width:100%;height:100%;transform-style:preserve-3d;transition:transform .55s cubic-bezier(.4,.1,.2,1)}
 .bc-flip.flipped .bc-flip-inner{transform:rotateY(180deg)}
-.bc-face{position:absolute;inset:0;backface-visibility:hidden;-webkit-backface-visibility:hidden}
-.bc-face.bc-back{transform:rotateY(180deg)}
+.bc-face{position:absolute;inset:0;backface-visibility:hidden;-webkit-backface-visibility:hidden;transition:visibility 0s linear .28s}
+.bc-face.bc-back{transform:rotateY(180deg);visibility:hidden}
+.bc-flip.flipped .bc-face.bc-front{visibility:hidden}
+.bc-flip.flipped .bc-face.bc-back{visibility:visible}
 .bc-card{width:100%;height:100%;border-radius:6.5cqw;position:relative;padding:2.8cqw;background:linear-gradient(150deg,var(--mid) 0%,var(--c) 38%,var(--dark) 78%,var(--deep) 100%);box-shadow:0 12px 26px rgba(20,24,50,.45),0 4px 8px rgba(20,24,50,.3),inset 0 2px 3px rgba(255,255,255,.75),inset 0 -3px 6px rgba(0,0,0,.35)}
 .bc-card::after{content:"";position:absolute;inset:0;border-radius:6.5cqw;pointer-events:none;background:linear-gradient(115deg,rgba(255,255,255,.34) 0%,rgba(255,255,255,0) 26%)}
 .bc-panel{position:relative;height:100%;border-radius:4.1cqw;overflow:hidden;background:#fffbe9;border:.65cqw solid #ffd94d;box-shadow:inset 0 0 0 .43cqw #e0a91c,inset 0 0 5.7cqw rgba(224,169,28,.16);display:flex;flex-direction:column}
