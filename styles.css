@@ -2321,7 +2321,19 @@ button.colis-card:active{transform:translateY(2px);box-shadow:none}
 .bc-v-mini .bc-sprite{width:10.9cqw;height:10.9cqw;filter:none}
 .bc-v-mini .bc-npcimg{max-width:94%;max-height:94%;filter:none}
 .bc-v-mini .bc-npcinitial{font-size:6.5cqw}
-.bc-v-body{padding:5.7cqw 7cqw 6.1cqw;display:flex;flex-direction:column;flex:1}
+/* DÉFILEMENT DU VERSO (correctif 2026-12-09, signalement du joueur) :
+   le verso vit dans une carte à hauteur fixe (ratio 460/640) dont le
+   panneau est en overflow:hidden — un bloc AIDE KANJI long (histoires
+   Koohii de deux kanji) dépassait la hauteur utile et sa fin était
+   rognée, illisible, sans aucun moyen de défiler. Le corps du verso
+   devient donc la zone défilante : min-height:0 (indispensable pour
+   qu'un enfant flex puisse rétrécir et défiler), overflow-y:auto,
+   défilement tactile fluide et contenu dans la carte. Quand le
+   contenu tient dans la carte, rien ne change (aucune barre). */
+.bc-v-body{padding:5.7cqw 7cqw 6.1cqw;display:flex;flex-direction:column;flex:1;min-height:0;overflow-y:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;scrollbar-width:thin;scrollbar-color:rgba(224,169,28,.55) transparent}
+.bc-v-body::-webkit-scrollbar{width:4px}
+.bc-v-body::-webkit-scrollbar-thumb{background:rgba(224,169,28,.55);border-radius:99px}
+.bc-v-body::-webkit-scrollbar-track{background:transparent}
 .bc-sec-label{font-size:3.2cqw;font-weight:900;letter-spacing:.3em;color:var(--dark);margin-bottom:2cqw}
 .bc-sens{font-size:5.7cqw;line-height:1.6;font-weight:700;color:#1c2340}
 .bc-aide-block{margin-top:5cqw;border-left:1.1cqw solid var(--dore);background:rgba(201,162,39,.08);border-radius:0 1.6cqw 1.6cqw 0;padding:2.8cqw 3.4cqw 3cqw}
