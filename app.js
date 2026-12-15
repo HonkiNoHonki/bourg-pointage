@@ -1657,6 +1657,7 @@ function renderHome() {
   renderAparteAlert();
   renderFeteCard();
   renderFetePrepNote();
+  renderOuvertureCard(); // patch combiné 2026-12-15 : carte « Un lieu se prépare… » tant qu'une ouverture de Grand Chantier est en attente
   renderVisiteCard();
   renderReturnCard();
   renderDepartChoiceCard();
@@ -2524,7 +2525,7 @@ function renderProgression() {
   if (axisUnlocked("combat")) parts.push(progSportHTML(entries));
   if (axisUnlocked("plante")) parts.push(progAlimHTML(entries));
   if (axisUnlocked("eau")) parts.push(progEauHTML(entries));
-  if (axisUnlocked("electrik")) parts.push(progFutureAxisHTML(entries, "electrik", "⚡ Marche du jour (Électrik)", 5, v => v + " pt" + (v > 1 ? "s" : "")));
+  if (axisUnlocked("electrik")) parts.push(progFutureAxisHTML(entries, "electrik", "⚡ Marche du jour (Électrik)", 4, v => v + " pt" + (v > 1 ? "s" : "")));
   if (axisUnlocked("spectre")) parts.push(progFutureAxisHTML(entries, "spectre", "🛏️ Sommeil (Spectre)", 3, v => v + " pt" + (v > 1 ? "s" : "")));
   if (axisUnlocked("sol")) parts.push(progFutureAxisHTML(entries, "sol", "🔨 Efforts maison (Sol)", 10, v => v + " pts"));
   if (axisUnlocked("normal")) { parts.push(progFutureAxisHTML(entries, "contacts", "💌 Contacts retrouvés (Normal)", 2, v => v + " contact" + (v > 1 ? "s" : ""))); parts.push(progEnergieHTML(entries)); }
@@ -4892,7 +4893,7 @@ $("#btn-study-none").addEventListener("click", () => { recordPsyPointage({ aucun
    manifeste, jamais de ré-application). Sol : aucun point à
    l'entrée, jugement MJ à la clôture sur la somme des efforts.
    Feu : aucun panneau (voir l'écran de la cuisine). */
-const PAS_TRANCHES = { moins3000: "Petite journée (< 3 000 pas)", "3000-6000": "Journée normale (3 000–6 000 pas)", "6000-10000": "Bonne marche (6 000–10 000 pas)", plus10000: "Grosse journée (> 10 000 pas)" };
+const PAS_TRANCHES = { moins10000: "Petite journée (< 10 000 pas)", "10000-15000": "Journée normale (10 000–15 000 pas)", "15000-20000": "Bonne marche (15 000–20 000 pas)", plus20000: "Grosse journée (20 000 pas et plus)" };
 const SOMMEIL_TRANCHES = { moins6: "Nuit courte (< 6 h)", "6-7": "Nuit correcte (6–7 h)", "7-8": "Bonne nuit (7–8 h)", plus8: "Nuit de champion (> 8 h)" };
 const SOL_EFFORTS = { "grand-rangement": "Grand rangement", "grand-tri": "Grand tri", "recurage": "Récurage en profondeur", "oublies": "Les oubliés", "reparation": "Réparation / bricolage", "reorganisation": "Réorganisation", "gros-dossier": "Gros dossier réglé", "enorme-chantier": "Énorme chantier" };
 const ENERGIE_LABELS = ["", "Au plus bas", "Bas", "Moyen", "Bien", "Au top"];
@@ -4934,17 +4935,21 @@ function renderFutureCards() {
   $$("#energie-row .chip").forEach(b => b.classList.toggle("selected", +b.dataset.energie === en));
 }
 /* ÉLECTRIK — « Marche du jour » : 1 toucher, 1×/jour, échelle de pas
-   validée (1/2/3/5). Le stamp porte les points (pts) pour que
+   resserrée (patch combiné 2026-12-15 : 0/2/3/4, premiers points à
+   10 000 pas). Le pointage à 0 pt reste enregistrable : le stamp
+   est posé, la journée compte, les Potins de saisie (+2) sont
+   crédités — simplement aucun point de jauge (même régime que la
+   nuit courte Spectre). Le stamp porte les points (pts) pour que
    l'écran de progression du jour courant les relise. */
 $$("#pas-grid .futur-btn").forEach(b => b.addEventListener("click", () => {
   if (!axisUnlocked("electrik") || axisStamp("electrik")) return;
   const pts = +b.dataset.points;
-  addGauge("electrik", pts, "Marche du jour");
+  if (pts > 0) addGauge("electrik", pts, "Marche du jour");
   addPotins(2, null); P.dayLog.push({ date: todayStr(), label: `Marche du jour — ${PAS_TRANCHES[b.dataset.pas]}`, potins: 2 });
   logInput("marche", { pas: b.dataset.pas, points: pts, potins: 2 });
   stampAxis("electrik", "Marche du jour", { pts });
   save(); renderDayLog(); renderSaisieLocks();
-  toast(`⚡ ${PAS_TRANCHES[b.dataset.pas]} — +${pts} point${pts > 1 ? "s" : ""} Électrik. Le moulin ronronne.`);
+  toast(pts > 0 ? `⚡ ${PAS_TRANCHES[b.dataset.pas]} — +${pts} point${pts > 1 ? "s" : ""} Électrik. Le moulin ronronne.` : `⚡ ${PAS_TRANCHES[b.dataset.pas]} — journée comptée, sans point Électrik. Le moulin attendra une plus grande balade.`);
 }));
 /* SPECTRE — « Nuit dernière » : 1 toucher le matin, échelle de durées
    validée (0/1/2/3). Le stamp est posé MÊME à 0 point : une nuit
@@ -6882,7 +6887,15 @@ function openLieu(id) {
     actionTitle = "Pièce à aménager";
     const room = MAISON_ROOMS.find(r => r.id === id);
     const auTableau = !!(room && Array.isArray(MJ.missions) && MJ.missions.some(m => m && m.id === room.chantierId));
-    action = `<div class="lieu-action-card">
+    if (ouvertureImminentePour(id)) {
+      /* OUVERTURE IMMINENTE (patch combiné 2026-12-15) : le
+         chantier de cette pièce a été récupéré mais le MJ n'a pas
+         encore créé la jauge de l'axe — le panneau d'attente
+         d'Okuba remplace l'écran « Pièce à aménager ». */
+      actionTitle = "Ouverture imminente";
+      action = ouvertureImminenteHTML();
+    } else {
+      action = `<div class="lieu-action-card">
       <p>🔒 <strong>${room ? room.nom : nom}</strong> n'est pas encore aménagée. C'est la pièce de l'axe <strong>${room ? room.axisLabel : meta.axis}</strong> : son pointage et ses habitants arriveront avec elle.</p>
       <p>Elle s'ouvrira à la fin de son Grand Chantier — <strong>« ${room ? room.chantierTitre : ""} »</strong> — une mission du tableau de la Maison Commune. Sa durée, son équipe et ses compétences requises sont affichées sur la carte du chantier (elles dépendent du nombre d'axes déjà débloqués et des habitants présents).</p>
       ${auTableau
@@ -6890,6 +6903,7 @@ function openLieu(id) {
         : `<p>Ce Grand Chantier apparaîtra au tableau quand tu choisiras l'aspect de vie correspondant via le bouton « Améliorer ma qualité de vie » du tableau des missions — c'est toi qui décides de l'ordre des déblocages.</p>`}
       <button class="action-btn" id="lieu-go-missions">Voir le tableau des missions</button>
     </div>`;
+    }
   } else if (meta.axis) {
     // La jauge de l'axe vit désormais dans la CARTE « CHEMIN » en
     // haut de l'écran (lieuGaugeCardHTML, insérée plus bas) — la
@@ -6905,6 +6919,12 @@ function openLieu(id) {
       <p>Ici, <strong>rien à pointer</strong> : le MJ juge tes repas <strong>fait maison</strong> à la clôture de la journée, à partir des repas déjà pointés (photos, tickets, discussions). Repas maison simple = 2 points, élaboré = 3, session cuisine = 5 — restaurant, supérette et livraison ne rapportent rien, sans punition.</p>
     </div>`
       : `<div class="lieu-slot" id="lieu-axis-slot"></div>`;
+  } else if (ouvertureImminentePour(id)) {
+    /* OUVERTURE IMMINENTE (patch combiné 2026-12-15) : chantier
+       récupéré, jauge pas encore créée par le MJ — panneau
+       d'attente d'Okuba à la place du texte « en chantier ». */
+    actionTitle = "Ouverture imminente";
+    action = ouvertureImminenteHTML();
   } else {
     action = `<div class="lieu-action-card"><p>🔨 Ce lieu est <strong>en chantier</strong>. Il s'ouvrira à la fin de son Grand Chantier — choisis l'aspect « Marcher davantage » via le bouton « Améliorer ma qualité de vie » du tableau des missions de la Maison Commune pour le lancer.</p>
     ${id === "moulin" ? `<button class="action-btn" id="lieu-go-missions">Voir le tableau des missions</button>` : ""}</div>`;
@@ -7866,6 +7886,50 @@ function chantierAuTableau() {
     ["dispo", "encours"].includes(missionState(m).status));
 }
 function chantierAspectsRestants() { return CHANTIER_ASPECTS.filter(a => !axisUnlocked(a.axis)); }
+/* ── GRANDS CHANTIERS — ÉTAT « OUVERTURE IMMINENTE » (patch combiné
+   2026-12-15) ───────────────────────────────────────────────────
+   Quand le joueur a RÉCUPÉRÉ la récompense d'un Grand Chantier,
+   l'ouverture réelle (jauge de l'axe + lieu actif + arrivée de
+   l'ambassadeur) n'est faite que par le MJ à son passage suivant.
+   En attendant, cet état d'attente est VISIBLE : panneau d'Okuba
+   dans le lieu + petite carte sur l'accueil. Détection purement
+   par les données : chantier présent dans P.claimedMissions ET
+   jauge de l'axe encore absente de MJ.gauges (axisUnlocked faux).
+   Dès que le MJ crée la jauge, panneau et carte disparaissent
+   tout seuls. ZÉRO SPOILER : ni nom, ni type, ni silhouette de
+   l'habitant à venir ; la carte d'accueil ne nomme même pas le
+   lieu. Les chantierId sont ceux de la version d'Axel, vérifiés
+   dans MAISON_ROOMS (chambre/salon/atelier/cuisine) et dans les
+   règles des Grands Chantiers du guetteur (chantier-moulin). */
+const CHANTIER_LIEUX = [
+  { lieu: "moulin",  axis: "electrik", chantierId: "chantier-moulin" },
+  { lieu: "chambre", axis: "spectre",  chantierId: "chantier-chambre" },
+  { lieu: "salon",   axis: "normal",   chantierId: "chantier-salon" },
+  { lieu: "atelier", axis: "sol",      chantierId: "chantier-maison-joueur" },
+  { lieu: "cuisine", axis: "feu",      chantierId: "chantier-cuisine" }
+];
+function ouverturesImminentes() {
+  if (!P || !MJ) return [];
+  const claimed = new Set(Array.isArray(P.claimedMissions) ? P.claimedMissions : []);
+  return CHANTIER_LIEUX.filter(c => !axisUnlocked(c.axis) && claimed.has(c.chantierId));
+}
+function ouvertureImminentePour(lieuId) {
+  return ouverturesImminentes().find(c => c.lieu === lieuId) || null;
+}
+function ouvertureImminenteHTML() {
+  return `<div class="lieu-action-card ouverture-imminente">
+    <p class="ouverture-anim" aria-hidden="true">🧹✨</p>
+    <p>🎉 <strong>Le chantier est terminé !</strong></p>
+    <p>Okuba passe un dernier coup de balai, <strong>l'ouverture est imminente…</strong> Encore un tout petit moment de patience : ce lieu ouvrira dès que tout sera prêt, avec quelqu'un de nouveau à rencontrer.</p>
+  </div>`;
+}
+function renderOuvertureCard() {
+  const box = $("#home-ouverture-card"); if (!box || !P) return;
+  if (ouverturesImminentes().length) {
+    box.innerHTML = `<p>🛠️ <strong>Un lieu se prépare…</strong> Okuba passe un dernier coup de balai, l'ouverture est imminente.</p>`;
+    box.classList.remove("hidden");
+  } else { box.classList.add("hidden"); box.innerHTML = ""; }
+}
 /* ── GRANDS CHANTIERS — « PAS MAINTENANT » (2026-12-06, demande
    du joueur) ───────────────────────────────────────────────────
    Sur la carte d'un Grand Chantier DISPONIBLE (jamais lancé), un
